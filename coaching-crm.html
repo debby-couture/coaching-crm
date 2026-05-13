@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Debby Couture — Coaching CRM</title>
+<style>
+  :root {
+    --navy: #1a2f4e;
+    --navy-light: #243d63;
+    --cobalt: #2563eb;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --sidebar-width: 220px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar-width); background: var(--navy); color: #e2e8f0; display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; }
+  .sidebar-header { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #94a3b8; margin-bottom: 4px; }
+  .sidebar-title { font-size: 16px; font-weight: 700; color: #f8fafc; }
+  .sidebar-nav { padding: 12px 0; flex: 1; }
+  .nav-section-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; padding: 12px 20px 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; cursor: pointer; transition: background 0.15s; color: #cbd5e1; font-size: 13.5px; font-weight: 500; border-left: 3px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #f1f5f9; }
+  .nav-item.active { background: rgba(37,99,235,0.2); color: #93c5fd; border-left-color: #3b82f6; }
+  .nav-item svg { flex-shrink: 0; opacity: 0.8; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #64748b; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 28px; height: 60px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-size: 18px; font-weight: 700; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .content { flex: 1; overflow-y: auto; padding: 28px; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; font-family: inherit; }
+  .btn-primary { background: var(--cobalt); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+  .btn-icon { padding: 5px; border-radius: 6px; background: none; border: 1px solid var(--border); cursor: pointer; color: var(--text-muted); transition: all 0.15s; display: inline-flex; align-items: center; }
+  .btn-icon:hover { background: var(--bg); color: var(--text); }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .stat-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+  .stat-value { font-size: 28px; font-weight: 800; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .stat-accent-blue { border-top: 3px solid var(--cobalt); }
+  .stat-accent-teal { border-top: 3px solid var(--teal); }
+  .stat-accent-green { border-top: 3px solid var(--success); }
+  .stat-accent-orange { border-top: 3px solid var(--warning); }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge-cm { background: #dbeafe; color: #1d4ed8; }
+  .badge-aca { background: #fdf4ff; color: #7e22ce; }
+  .badge-wise { background: #ccfbf1; color: #0f766e; }
+  .badge-leland { background: #fff7ed; color: #c2410c; }
+  .badge-uptodate { background: #dcfce7; color: #15803d; }
+  .badge-followup { background: #fef2f2; color: #991b1b; }
+  .badge-waiting { background: #fef9c3; color: #92400e; }
+  .badge-active { background: #dcfce7; color: #15803d; }
+  .badge-inactive { background: #f1f5f9; color: #64748b; }
+  .badge-new { background: #f0f9ff; color: #0284c7; }
+  .badge-won { background: #dcfce7; color: #15803d; }
+  .badge-lost { background: #fef2f2; color: #991b1b; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-muted); padding: 10px 12px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .td-name { font-weight: 600; }
+  .td-muted { color: var(--text-muted); font-size: 13px; }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; flex: 1; min-width: 180px; }
+  .search-box input { border: none; outline: none; background: none; font-size: 13px; width: 100%; color: var(--text); font-family: inherit; }
+  .search-box input::placeholder { color: var(--text-light); }
+  .filter-select { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; background: var(--card); color: var(--text); cursor: pointer; outline: none; font-family: inherit; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+  .modal { background: var(--card); border-radius: 16px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal-header { padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-body { padding: 20px 24px 0; }
+  .modal-footer { padding: 16px 24px 24px; display: flex; gap: 10px; justify-content: flex-end; }
+  .close-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 4px; border-radius: 6px; }
+  .close-btn:hover { background: var(--bg); }
+
+  /* FORM SECTION HEADERS */
+  .form-section { margin-top: 20px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-muted); }
+  .form-section:first-child { margin-top: 0; }
+
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid-1 { grid-column: 1 / -1; }
+  .form-grid-3 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .form-input { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 13px; color: var(--text); outline: none; transition: border-color 0.15s; background: var(--bg); font-family: inherit; }
+  .form-input:focus { border-color: var(--cobalt); background: white; }
+  textarea.form-input { resize: vertical; min-height: 70px; }
+  select.form-input { cursor: pointer; }
+
+  /* PIPELINE */
+  .view-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--border); border-radius: 10px; padding: 4px; width: fit-content; }
+  .view-tab { padding: 7px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.15s; border: none; background: none; font-family: inherit; }
+  .view-tab.active { background: white; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .pipeline { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; }
+  .pipeline-col { min-width: 210px; flex-shrink: 0; }
+  .pipeline-col-header { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; padding: 10px 14px; border-radius: 10px 10px 0 0; display: flex; align-items: center; justify-content: space-between; }
+  .pipeline-col-body { background: var(--bg); border: 1px solid var(--border); border-top: none; border-radius: 0 0 10px 10px; padding: 10px; min-height: 160px; display: flex; flex-direction: column; gap: 8px; }
+  .pipeline-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer; transition: box-shadow 0.15s; }
+  .pipeline-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .pipeline-card-name { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .pipeline-card-sub { font-size: 11px; color: var(--text-muted); }
+  .pipeline-count { background: rgba(0,0,0,0.1); border-radius: 10px; padding: 1px 7px; font-size: 11px; }
+
+  /* SESSION NOTES */
+  .notes-client-item { padding: 12px 14px; cursor: pointer; border-radius: 8px; transition: background 0.15s; }
+  .notes-client-item:hover { background: var(--bg); }
+  .notes-client-item.active { background: #dbeafe; }
+  .notes-client-name { font-weight: 600; font-size: 13px; }
+  .notes-client-count { font-size: 11px; color: var(--text-muted); }
+  .note-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .note-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .note-date { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .note-session { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e0f2fe; color: #0369a1; }
+  .note-text { font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+  .note-followup { margin-top: 10px; padding: 8px 12px; background: #fefce8; border-left: 3px solid #eab308; border-radius: 0 6px 6px 0; font-size: 12px; color: #713f12; }
+
+  /* REVENUE */
+  .revenue-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .revenue-row:last-child { border-bottom: none; }
+  .payment-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .payment-paid { background: #dcfce7; color: #15803d; }
+  .payment-pending { background: #fef9c3; color: #92400e; }
+
+  /* FOLLOW-UP STATUS DOT */
+  .status-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: #22c55e; }
+  .dot-yellow { background: #eab308; }
+  .dot-red { background: #ef4444; }
+
+  /* ATTENTION CARDS */
+  .attention-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .attention-card:last-child { margin-bottom: 0; }
+  .attention-name { font-weight: 600; font-size: 13px; }
+  .attention-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+  .empty-state svg { opacity: 0.3; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .empty-state p { font-size: 13px; max-width: 300px; margin: 0 auto; }
+
+  /* DASH GRID */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .recent-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .recent-item:last-child { border-bottom: none; }
+  .recent-name { font-weight: 600; font-size: 13px; }
+  .recent-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  .hidden { display: none !important; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Coaching CRM</div>
+    <div class="sidebar-title">Debby Couture</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" data-view="dashboard" onclick="showView('dashboard')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section-label">People</div>
+    <div class="nav-item" data-view="clients" onclick="showView('clients')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Active Clients
+    </div>
+    <div class="nav-item" data-view="leads" onclick="showView('leads')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Leads & Pipeline
+    </div>
+    <div class="nav-section-label">Work</div>
+    <div class="nav-item" data-view="notes" onclick="showView('notes')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Session Notes
+    </div>
+    <div class="nav-item" data-view="revenue" onclick="showView('revenue')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Revenue
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="margin-bottom:10px;font-size:11px;color:#64748b;">Data saved in your browser</div>
+    <button class="btn btn-secondary btn-sm w-full" onclick="exportData()" style="width:100%;justify-content:center;margin-bottom:6px;background:#1e3a5f;border-color:#2e4f80;color:#93c5fd;">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Backup
+    </button>
+    <label style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:5px 10px;font-size:12px;font-weight:600;border-radius:6px;background:#1e3a5f;border:1px solid #2e4f80;color:#93c5fd;cursor:pointer;">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Restore Backup
+      <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+    </label>
+    <div id="last-backup-label" style="margin-top:8px;font-size:11px;color:#64748b;text-align:center;"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right" id="topbar-actions"></div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="close-btn" onclick="closeModal()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA STORE
+// ============================================================
+const KEYS = { clients: 'crm2_clients', leads: 'crm2_leads', notes: 'crm2_notes', revenue: 'crm2_revenue' };
+
+function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } }
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+let clients = load(KEYS.clients);
+let leads = load(KEYS.leads);
+let notes = load(KEYS.notes);
+let revenue = load(KEYS.revenue);
+
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+// Seed sample data if empty
+if (clients.length === 0) {
+  clients = [
+    { id: uid(), name: 'Jordan Kim', pronouns: 'she/her', email: 'jordan@example.com', phone: '', business: 'College Minds', engagementType: 'Comprehensive', package: 'Full Arc (6 sessions) ($999)', status: 'Active', startDate: '2026-04-15', lastContact: '2026-05-08', followUpStatus: 'Up-to-Date', googleFolder: '', collegeName: 'UC Berkeley', gpa: '3.7', major: 'Psychology', gradYear: '2027', greVerbal: '', greQuant: '', greWriting: '', degreeType: '', program: '', notes: 'High achiever, anxiety around exams' },
+    { id: uid(), name: 'Maya Patel', pronouns: 'she/her', email: 'maya@example.com', phone: '', business: 'College Minds', engagementType: 'Hourly', package: 'Hourly ($269/hr)', status: 'Active', startDate: '2026-05-01', lastContact: '2026-05-10', followUpStatus: 'Follow-up Needed', googleFolder: '', collegeName: 'Stanford', gpa: '3.9', major: 'Biology', gradYear: '2027', greVerbal: '', greQuant: '', greWriting: '', degreeType: '', program: '', notes: '' },
+    { id: uid(), name: 'Lena Torres', pronouns: 'they/them', email: 'lena@example.com', phone: '', business: 'WISE', engagementType: 'Comprehensive', package: 'WISE Full Package', status: 'Active', startDate: '2026-03-10', lastContact: '2026-04-20', followUpStatus: 'Waiting for Client', googleFolder: '', collegeName: 'MIT', gpa: '3.8', major: 'Computer Science', gradYear: '2023', greVerbal: '162', greQuant: '168', greWriting: '4.5', degreeType: 'PhD', program: 'Computer Science', notes: 'Strong coder, needs help with SOP' },
+  ];
+  save(KEYS.clients, clients);
+}
+if (leads.length === 0) {
+  leads = [
+    { id: uid(), name: 'Alex Chen', email: 'alex@example.com', phone: '', business: 'WISE', source: 'Leland', stage: 'Initial Call Scheduled', notes: 'PhD applicant, biology', createdAt: '2026-05-08' },
+    { id: uid(), name: 'Sam Rivera', email: 'sam@example.com', phone: '', business: 'College Minds', source: 'Referral', stage: 'New Inquiry', notes: 'Junior, struggling with burnout', createdAt: '2026-05-10' },
+    { id: uid(), name: 'Taylor Brooks', email: '', phone: '', business: 'Leland', source: 'Podcast', stage: 'Proposal Sent', notes: 'Found me through the podcast', createdAt: '2026-05-05' },
+  ];
+  save(KEYS.leads, leads);
+}
+
+// ============================================================
+// CONFIG
+// ============================================================
+const BUSINESSES = ['College Minds', 'ACA', 'WISE', 'Leland'];
+const ENGAGEMENT_TYPES = ['Hourly', 'Comprehensive', 'Reapplicant', 'N/A'];
+const FOLLOW_UP_STATUSES = ['Up-to-Date', 'Follow-up Needed', 'Waiting for Client'];
+const DEGREE_TYPES = ['Master\'s', 'PhD', 'MBA', 'MD', 'JD', 'Other'];
+const STAGES = ['New Inquiry', 'Initial Call Scheduled', 'Proposal Sent', 'Agreement Sent', 'Won', 'Lost'];
+const SOURCES = ['Leland', 'Referral', 'Podcast', 'Website', 'Social Media', 'Other'];
+
+const STAGE_COLORS = { 'New Inquiry': '#0ea5e9', 'Initial Call Scheduled': '#eab308', 'Proposal Sent': '#a855f7', 'Agreement Sent': '#f97316', 'Won': '#22c55e', 'Lost': '#ef4444' };
+const STAGE_BG = { 'New Inquiry': '#f0f9ff', 'Initial Call Scheduled': '#fefce8', 'Proposal Sent': '#fdf4ff', 'Agreement Sent': '#fff7ed', 'Won': '#f0fdf4', 'Lost': '#fef2f2' };
+
+const PACKAGES = {
+  'College Minds': ['Discovery Session ($269)', 'Steady Ground (3 sessions) ($599)', 'Full Arc (6 sessions) ($999)', '5-Session Package ($750)', 'Hourly ($269/hr)', 'Custom'],
+  'ACA': ['ACA Hourly', 'ACA Comprehensive', 'ACA Semester Package', 'Custom'],
+  'WISE': ['WISE Hourly', 'WISE Full Package', 'WISE Essay Review', 'WISE Reapplicant Package', 'Custom'],
+  'Leland': ['Leland Hourly', 'Leland Comprehensive', 'Leland Session Pack', 'Custom'],
+};
+
+const PACKAGE_PRICES = {
+  'Discovery Session ($269)': 269,
+  'Steady Ground (3 sessions) ($599)': 599,
+  'Full Arc (6 sessions) ($999)': 999,
+  '5-Session Package ($750)': 750,
+  'Hourly ($269/hr)': 269,
+};
+
+// ============================================================
+// HELPERS
+// ============================================================
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function esc(str) { if (!str) return ''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch { return d; }
+}
+function daysSince(d) {
+  if (!d) return null;
+  const diff = Date.now() - new Date(d + 'T12:00:00').getTime();
+  return Math.floor(diff / 86400000);
+}
+function bizBadge(biz) {
+  const map = { 'College Minds': 'badge-cm', 'ACA': 'badge-aca', 'WISE': 'badge-wise', 'Leland': 'badge-leland' };
+  const short = { 'College Minds': 'CM', 'ACA': 'ACA', 'WISE': 'WISE', 'Leland': 'Leland' };
+  return `<span class="badge ${map[biz] || 'badge-cm'}">${short[biz] || biz}</span>`;
+}
+function fuBadge(status) {
+  const map = { 'Up-to-Date': 'badge-uptodate', 'Follow-up Needed': 'badge-followup', 'Waiting for Client': 'badge-waiting' };
+  return `<span class="badge ${map[status] || ''}">${status || '—'}</span>`;
+}
+function fuDot(status) {
+  const dotMap = { 'Up-to-Date': 'dot-green', 'Follow-up Needed': 'dot-red', 'Waiting for Client': 'dot-yellow' };
+  return `<span class="status-dot"><span class="dot ${dotMap[status] || 'dot-green'}"></span>${status || '—'}</span>`;
+}
+function needsGradFields(biz) { return biz === 'WISE' || biz === 'Leland'; }
+
+// ============================================================
+// ROUTING
+// ============================================================
+let currentView = 'dashboard';
+let selectedNoteClient = null;
+
+function showView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+  const titles = { dashboard: 'Dashboard', clients: 'Active Clients', leads: 'Leads & Pipeline', notes: 'Session Notes', revenue: 'Revenue' };
+  document.getElementById('topbar-title').textContent = titles[view];
+  ({ dashboard: renderDashboard, clients: renderClients, leads: renderLeads, notes: renderNotes, revenue: renderRevenue })[view]();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const el = document.getElementById('content');
+  document.getElementById('topbar-actions').innerHTML = '';
+
+  const active = clients.filter(c => c.status === 'Active');
+  const openLeads = leads.filter(l => !['Won','Lost'].includes(l.stage));
+  const totalRevenue = revenue.reduce((s,r) => s + (r.paid ? r.amount : 0), 0);
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const monthRevenue = revenue.filter(r => r.paid && r.date?.startsWith(thisMonth)).reduce((s,r) => s+r.amount, 0);
+
+  const needsAttention = clients.filter(c => c.status === 'Active' && c.followUpStatus !== 'Up-to-Date');
+  const followUpNeeded = needsAttention.filter(c => c.followUpStatus === 'Follow-up Needed');
+  const waitingForClient = needsAttention.filter(c => c.followUpStatus === 'Waiting for Client');
+
+  const recentClients = [...clients].sort((a,b) => new Date(b.startDate)-new Date(a.startDate)).slice(0,5);
+  const recentLeads = [...leads].sort((a,b) => new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card stat-accent-blue">
+        <div class="stat-label">Active Clients</div>
+        <div class="stat-value">${active.length}</div>
+        <div class="stat-sub">${clients.length} total</div>
+      </div>
+      <div class="stat-card stat-accent-orange">
+        <div class="stat-label">Open Leads</div>
+        <div class="stat-value">${openLeads.length}</div>
+        <div class="stat-sub">${leads.length} total</div>
+      </div>
+      <div class="stat-card stat-accent-green">
+        <div class="stat-label">Revenue (Collected)</div>
+        <div class="stat-value">$${totalRevenue.toLocaleString()}</div>
+        <div class="stat-sub">$${monthRevenue.toLocaleString()} this month</div>
+      </div>
+      <div class="stat-card stat-accent-teal">
+        <div class="stat-label">Needs Attention</div>
+        <div class="stat-value" style="color:${needsAttention.length>0?'#d97706':'#16a34a'}">${needsAttention.length}</div>
+        <div class="stat-sub">${followUpNeeded.length} follow-up · ${waitingForClient.length} waiting</div>
+      </div>
+    </div>
+
+    <div class="dash-grid" style="margin-bottom:20px;">
+      <div class="card" style="grid-column: 1 / -1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div class="card-title" style="margin:0;">⚡ Needs Attention</div>
+          <span style="font-size:12px;color:var(--text-muted);">${needsAttention.length} client${needsAttention.length!==1?'s':''}</span>
+        </div>
+        ${needsAttention.length === 0
+          ? `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">🎉 All clients are up-to-date!</div>`
+          : needsAttention.map(c => {
+              const days = daysSince(c.lastContact);
+              return `
+                <div class="attention-card">
+                  <div>
+                    <div class="attention-name">${c.name} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">${c.pronouns ? '('+c.pronouns+')' : ''}</span></div>
+                    <div class="attention-sub">${c.business} · Last contact: ${c.lastContact ? formatDate(c.lastContact) : 'Unknown'}${days !== null ? ' ('+days+' day'+( days!==1?'s':'')+' ago)' : ''}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    ${fuBadge(c.followUpStatus)}
+                    <button class="btn btn-secondary btn-sm" onclick="openClientModal('${c.id}')">Edit</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+        }
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title">Recent Clients</div>
+        ${recentClients.length ? recentClients.map(c => `
+          <div class="recent-item">
+            <div>
+              <div class="recent-name">${c.name}</div>
+              <div class="recent-sub">${c.package}</div>
+            </div>
+            ${bizBadge(c.business)}
+          </div>
+        `).join('') : '<div style="color:var(--text-muted);font-size:13px;">No clients yet</div>'}
+        <div style="margin-top:14px;"><button class="btn btn-secondary btn-sm" onclick="showView('clients')">View all →</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent Leads</div>
+        ${recentLeads.length ? recentLeads.map(l => `
+          <div class="recent-item">
+            <div>
+              <div class="recent-name">${l.name}</div>
+              <div class="recent-sub">${l.stage}</div>
+            </div>
+            ${bizBadge(l.business)}
+          </div>
+        `).join('') : '<div style="color:var(--text-muted);font-size:13px;">No leads yet</div>'}
+        <div style="margin-top:14px;"><button class="btn btn-secondary btn-sm" onclick="showView('leads')">View pipeline →</button></div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// CLIENTS
+// ============================================================
+let clientFilter = { search: '', business: 'All', followUp: 'All', status: 'All' };
+
+function renderClients() {
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="openClientModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Client
+    </button>
+  `;
+  const filtered = clients.filter(c => {
+    const s = clientFilter.search.toLowerCase();
+    return (!s || c.name.toLowerCase().includes(s) || (c.email||'').toLowerCase().includes(s) || (c.collegeName||'').toLowerCase().includes(s))
+      && (clientFilter.business === 'All' || c.business === clientFilter.business)
+      && (clientFilter.followUp === 'All' || c.followUpStatus === clientFilter.followUp)
+      && (clientFilter.status === 'All' || c.status === clientFilter.status);
+  });
+
+  document.getElementById('content').innerHTML = `
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search name, email, school..." value="${esc(clientFilter.search)}" oninput="clientFilter.search=this.value; renderClients()">
+      </div>
+      <select class="filter-select" onchange="clientFilter.business=this.value; renderClients()">
+        <option value="All">All Businesses</option>
+        ${BUSINESSES.map(b => `<option value="${b}" ${clientFilter.business===b?'selected':''}>${b}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="clientFilter.followUp=this.value; renderClients()">
+        <option value="All">All Statuses</option>
+        ${FOLLOW_UP_STATUSES.map(s => `<option value="${s}" ${clientFilter.followUp===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="clientFilter.status=this.value; renderClients()">
+        <option value="All">All Activity</option>
+        <option value="Active" ${clientFilter.status==='Active'?'selected':''}>Active</option>
+        <option value="Paused" ${clientFilter.status==='Paused'?'selected':''}>Paused</option>
+        <option value="Completed" ${clientFilter.status==='Completed'?'selected':''}>Completed</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="table-wrap">
+        ${filtered.length ? `
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Business</th>
+              <th>Engagement</th>
+              <th>Package</th>
+              <th>Follow-up Status</th>
+              <th>Last Contact</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(c => {
+              const days = daysSince(c.lastContact);
+              return `
+              <tr>
+                <td>
+                  <div class="td-name">${c.name}${c.pronouns ? ' <span style="font-weight:400;color:#94a3b8;font-size:12px;">('+esc(c.pronouns)+')</span>' : ''}</div>
+                  <div class="td-muted">${c.email || c.collegeName || '—'}</div>
+                </td>
+                <td>${bizBadge(c.business)}</td>
+                <td class="td-muted">${c.engagementType || '—'}</td>
+                <td class="td-muted" style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.package || '—'}</td>
+                <td>${fuDot(c.followUpStatus)}</td>
+                <td class="td-muted">${c.lastContact ? formatDate(c.lastContact) + (days !== null ? '<br><span style="font-size:11px;">('+days+'d ago)</span>' : '') : '—'}</td>
+                <td>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    ${c.googleFolder ? `<a href="${esc(c.googleFolder)}" target="_blank" title="Open Google Folder">
+                      <button class="btn-icon" style="color:#16a34a;border-color:#bbf7d0;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                      </button>
+                    </a>` : `<button class="btn-icon" title="Add Google Folder" onclick="openClientModal('${c.id}')" style="opacity:0.4;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    </button>`}
+                    <button class="btn-icon" title="Session Notes" onclick="goToNotes('${c.id}')">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </button>
+                    <button class="btn-icon" title="Edit" onclick="openClientModal('${c.id}')">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="btn-icon" title="Delete" onclick="deleteClient('${c.id}')">
+                      <svg width="13" height="13" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+        ` : `<div class="empty-state"><svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><h3>No clients found</h3><p>Add a client or adjust filters.</p></div>`}
+      </div>
+    </div>
+  `;
+}
+
+function clientFormHTML(c) {
+  const isGrad = needsGradFields(c.business);
+  const pkgOptions = (PACKAGES[c.business] || PACKAGES['College Minds']).map(p => `<option value="${p}" ${c.package===p?'selected':''}>${p}</option>`).join('');
+  const bizOptions = BUSINESSES.map(b => `<option value="${b}" ${c.business===b?'selected':''}>${b}</option>`).join('');
+  const engOptions = ENGAGEMENT_TYPES.map(e => `<option value="${e}" ${c.engagementType===e?'selected':''}>${e}</option>`).join('');
+  const fuOptions = FOLLOW_UP_STATUSES.map(s => `<option value="${s}" ${c.followUpStatus===s?'selected':''}>${s}</option>`).join('');
+  const degOptions = DEGREE_TYPES.map(d => `<option value="${d}" ${c.degreeType===d?'selected':''}>${d}</option>`).join('');
+
+  return `
+    <div class="form-section">Contact & Identity</div>
+    <div class="form-grid">
+      <div class="form-group form-grid-1">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" id="c-name" value="${esc(c.name)}" placeholder="e.g. Jordan Kim">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pronouns</label>
+        <input class="form-input" id="c-pronouns" value="${esc(c.pronouns)}" placeholder="e.g. she/her, they/them">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="c-email" type="email" value="${esc(c.email)}" placeholder="email@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input class="form-input" id="c-phone" value="${esc(c.phone)}" placeholder="Optional">
+      </div>
+      <div class="form-group form-grid-1">
+        <label class="form-label">Google Drive Folder URL</label>
+        <input class="form-input" id="c-folder" value="${esc(c.googleFolder)}" placeholder="https://drive.google.com/drive/folders/...">
+      </div>
+    </div>
+
+    <div class="form-section">Coaching Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Business</label>
+        <select class="form-input" id="c-business" onchange="onBizChange(this.value)">${bizOptions}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Engagement Type</label>
+        <select class="form-input" id="c-engagement">${engOptions}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Package</label>
+        <select class="form-input" id="c-package">${pkgOptions}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-input" id="c-status">
+          <option value="Active" ${c.status==='Active'?'selected':''}>Active</option>
+          <option value="Paused" ${c.status==='Paused'?'selected':''}>Paused</option>
+          <option value="Completed" ${c.status==='Completed'?'selected':''}>Completed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input class="form-input" id="c-start" type="date" value="${c.startDate}">
+      </div>
+    </div>
+
+    <div class="form-section">Follow-up & Communication</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Follow-up Status</label>
+        <select class="form-input" id="c-followup">${fuOptions}</select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last Contact Date</label>
+        <input class="form-input" id="c-lastcontact" type="date" value="${c.lastContact || ''}">
+      </div>
+    </div>
+
+    <div class="form-section">Academic Profile</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">College / University</label>
+        <input class="form-input" id="c-college" value="${esc(c.collegeName)}" placeholder="e.g. UC Berkeley">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Major / Field of Study</label>
+        <input class="form-input" id="c-major" value="${esc(c.major)}" placeholder="e.g. Psychology">
+      </div>
+      <div class="form-group">
+        <label class="form-label">GPA</label>
+        <input class="form-input" id="c-gpa" value="${esc(c.gpa)}" placeholder="e.g. 3.8">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Graduation Year</label>
+        <input class="form-input" id="c-gradyear" value="${esc(c.gradYear)}" placeholder="e.g. 2027">
+      </div>
+    </div>
+
+    <div id="gre-section" ${!isGrad?'class="hidden"':''}>
+      <div class="form-section">GRE Scores</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">GRE Verbal</label>
+          <input class="form-input" id="c-gre-v" value="${esc(c.greVerbal)}" placeholder="e.g. 162">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GRE Quant</label>
+          <input class="form-input" id="c-gre-q" value="${esc(c.greQuant)}" placeholder="e.g. 168">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GRE Writing</label>
+          <input class="form-input" id="c-gre-w" value="${esc(c.greWriting)}" placeholder="e.g. 4.5">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GMAT / Other Test Score</label>
+          <input class="form-input" id="c-other-test" value="${esc(c.otherTest || '')}" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="form-section">Graduate Application</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Degree Type</label>
+          <select class="form-input" id="c-degree"><option value="">— Select —</option>${degOptions}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Program / Field</label>
+          <input class="form-input" id="c-program" value="${esc(c.program)}" placeholder="e.g. Computer Science">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Schools</label>
+          <input class="form-input" id="c-targets" value="${esc(c.targetSchools || '')}" placeholder="e.g. MIT, Stanford, CMU">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Application Deadline</label>
+          <input class="form-input" id="c-deadline" type="date" value="${c.appDeadline || ''}">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">Notes</div>
+    <div class="form-group" style="margin-bottom:4px;">
+      <label class="form-label">Internal Notes</label>
+      <textarea class="form-input" id="c-notes" rows="3" placeholder="Goals, background, anything relevant...">${esc(c.notes)}</textarea>
+    </div>
+  `;
+}
+
+function onBizChange(biz) {
+  const pkgSelect = document.getElementById('c-package');
+  if (pkgSelect) pkgSelect.innerHTML = (PACKAGES[biz] || PACKAGES['College Minds']).map(p => `<option value="${p}">${p}</option>`).join('');
+  const greSection = document.getElementById('gre-section');
+  if (greSection) greSection.classList.toggle('hidden', !needsGradFields(biz));
+}
+
+function openClientModal(id) {
+  const client = id ? clients.find(c => c.id === id) : null;
+  const isEdit = !!client;
+  const c = client || { id: uid(), name: '', pronouns: '', email: '', phone: '', googleFolder: '', business: 'College Minds', engagementType: 'Hourly', package: 'Hourly ($269/hr)', status: 'Active', startDate: new Date().toISOString().split('T')[0], lastContact: '', followUpStatus: 'Up-to-Date', collegeName: '', gpa: '', major: '', gradYear: '', greVerbal: '', greQuant: '', greWriting: '', otherTest: '', degreeType: '', program: '', targetSchools: '', appDeadline: '', notes: '' };
+
+  document.getElementById('modal-title').textContent = isEdit ? `Edit — ${c.name}` : 'Add Client';
+  document.getElementById('modal-body').innerHTML = clientFormHTML(c);
+  document.getElementById('modal-footer').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveClient('${c.id}', ${isEdit})">${isEdit ? 'Save Changes' : 'Add Client'}</button>
+  `;
+  openModal();
+}
+
+function saveClient(id, isEdit) {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  const biz = document.getElementById('c-business').value;
+  const isGrad = needsGradFields(biz);
+  const data = {
+    id, name,
+    pronouns: document.getElementById('c-pronouns')?.value.trim() || '',
+    email: document.getElementById('c-email')?.value.trim() || '',
+    phone: document.getElementById('c-phone')?.value.trim() || '',
+    googleFolder: document.getElementById('c-folder')?.value.trim() || '',
+    business: biz,
+    engagementType: document.getElementById('c-engagement')?.value || 'Hourly',
+    package: document.getElementById('c-package')?.value || '',
+    status: document.getElementById('c-status')?.value || 'Active',
+    startDate: document.getElementById('c-start')?.value || '',
+    lastContact: document.getElementById('c-lastcontact')?.value || '',
+    followUpStatus: document.getElementById('c-followup')?.value || 'Up-to-Date',
+    collegeName: document.getElementById('c-college')?.value.trim() || '',
+    major: document.getElementById('c-major')?.value.trim() || '',
+    gpa: document.getElementById('c-gpa')?.value.trim() || '',
+    gradYear: document.getElementById('c-gradyear')?.value.trim() || '',
+    greVerbal: isGrad ? (document.getElementById('c-gre-v')?.value.trim() || '') : '',
+    greQuant: isGrad ? (document.getElementById('c-gre-q')?.value.trim() || '') : '',
+    greWriting: isGrad ? (document.getElementById('c-gre-w')?.value.trim() || '') : '',
+    otherTest: isGrad ? (document.getElementById('c-other-test')?.value.trim() || '') : '',
+    degreeType: isGrad ? (document.getElementById('c-degree')?.value || '') : '',
+    program: isGrad ? (document.getElementById('c-program')?.value.trim() || '') : '',
+    targetSchools: isGrad ? (document.getElementById('c-targets')?.value.trim() || '') : '',
+    appDeadline: isGrad ? (document.getElementById('c-deadline')?.value || '') : '',
+    notes: document.getElementById('c-notes')?.value.trim() || '',
+  };
+  if (isEdit) { const i = clients.findIndex(c => c.id === id); if (i > -1) clients[i] = data; }
+  else clients.unshift(data);
+  save(KEYS.clients, clients);
+  closeModal();
+  renderClients();
+}
+
+function deleteClient(id) {
+  const c = clients.find(c => c.id === id);
+  if (!c || !confirm(`Delete ${c.name}?`)) return;
+  clients = clients.filter(c => c.id !== id);
+  save(KEYS.clients, clients);
+  renderClients();
+}
+
+function goToNotes(clientId) { selectedNoteClient = clientId; showView('notes'); }
+
+// ============================================================
+// LEADS
+// ============================================================
+let leadsView = 'pipeline';
+let leadsFilter = { search: '', business: 'All' };
+
+function renderLeads() {
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="openLeadModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Lead
+    </button>
+  `;
+  const filtered = leads.filter(l => {
+    const s = leadsFilter.search.toLowerCase();
+    return (!s || l.name.toLowerCase().includes(s) || (l.email||'').toLowerCase().includes(s))
+      && (leadsFilter.business === 'All' || l.business === leadsFilter.business);
+  });
+
+  const toolbar = `
+    <div class="toolbar">
+      <div class="view-tabs">
+        <button class="view-tab ${leadsView==='pipeline'?'active':''}" onclick="leadsView='pipeline'; renderLeads()">Pipeline</button>
+        <button class="view-tab ${leadsView==='list'?'active':''}" onclick="leadsView='list'; renderLeads()">List</button>
+      </div>
+      <div class="search-box" style="max-width:240px;">
+        <svg width="14" height="14" fill="none" stroke="#94a3b8" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search leads..." value="${esc(leadsFilter.search)}" oninput="leadsFilter.search=this.value; renderLeads()">
+      </div>
+      <select class="filter-select" onchange="leadsFilter.business=this.value; renderLeads()">
+        <option value="All">All Businesses</option>
+        ${BUSINESSES.map(b => `<option value="${b}" ${leadsFilter.business===b?'selected':''}>${b}</option>`).join('')}
+      </select>
+    </div>
+  `;
+
+  if (leadsView === 'pipeline') {
+    document.getElementById('content').innerHTML = toolbar + `
+      <div class="pipeline">
+        ${STAGES.map(stage => {
+          const sl = filtered.filter(l => l.stage === stage);
+          return `
+            <div class="pipeline-col">
+              <div class="pipeline-col-header" style="background:${STAGE_BG[stage]};color:${STAGE_COLORS[stage]};">
+                <span>${stage}</span><span class="pipeline-count">${sl.length}</span>
+              </div>
+              <div class="pipeline-col-body">
+                ${sl.length ? sl.map(l => `
+                  <div class="pipeline-card" onclick="openLeadModal('${l.id}')">
+                    <div class="pipeline-card-name">${l.name}</div>
+                    <div class="pipeline-card-sub" style="margin-bottom:6px;">${l.source || '—'}</div>
+                    ${bizBadge(l.business)}
+                  </div>
+                `).join('') : '<div style="color:#94a3b8;font-size:12px;text-align:center;padding:16px 0;">Empty</div>'}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    document.getElementById('content').innerHTML = toolbar + `
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="table-wrap">
+          ${filtered.length ? `
+          <table>
+            <thead><tr><th>Name</th><th>Business</th><th>Stage</th><th>Source</th><th>Added</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${filtered.map(l => `
+                <tr>
+                  <td><div class="td-name">${l.name}</div><div class="td-muted">${l.email || '—'}</div></td>
+                  <td>${bizBadge(l.business)}</td>
+                  <td><span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:${STAGE_COLORS[l.stage]};"><span style="width:7px;height:7px;border-radius:50%;background:${STAGE_COLORS[l.stage]};display:inline-block;"></span>${l.stage}</span></td>
+                  <td class="td-muted">${l.source || '—'}</td>
+                  <td class="td-muted">${formatDate(l.createdAt)}</td>
+                  <td><div style="display:flex;gap:6px;">
+                    <button class="btn-icon" title="Convert to client" onclick="convertLeadToClient('${l.id}')" style="color:#16a34a;border-color:#bbf7d0;">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                    <button class="btn-icon" title="Edit" onclick="openLeadModal('${l.id}')">
+                      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="btn-icon" title="Delete" onclick="deleteLead('${l.id}')">
+                      <svg width="13" height="13" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    </button>
+                  </div></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ` : `<div class="empty-state"><h3>No leads found</h3><p>Add a lead or adjust filters.</p></div>`}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function openLeadModal(id) {
+  const lead = id ? leads.find(l => l.id === id) : null;
+  const isEdit = !!lead;
+  const l = lead || { id: uid(), name: '', email: '', phone: '', business: 'College Minds', source: 'Leland', stage: 'New Inquiry', notes: '', createdAt: new Date().toISOString().split('T')[0] };
+  document.getElementById('modal-title').textContent = isEdit ? `Edit Lead — ${l.name}` : 'Add Lead';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grid">
+      <div class="form-group form-grid-1"><label class="form-label">Full Name *</label><input class="form-input" id="l-name" value="${esc(l.name)}" placeholder="e.g. Alex Chen"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="l-email" type="email" value="${esc(l.email)}" placeholder="email@example.com"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="l-phone" value="${esc(l.phone||'')}" placeholder="Optional"></div>
+      <div class="form-group"><label class="form-label">Business</label>
+        <select class="form-input" id="l-business">${BUSINESSES.map(b=>`<option value="${b}" ${l.business===b?'selected':''}>${b}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label class="form-label">Pipeline Stage</label>
+        <select class="form-input" id="l-stage">${STAGES.map(s=>`<option value="${s}" ${l.stage===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label class="form-label">Source</label>
+        <select class="form-input" id="l-source">${SOURCES.map(s=>`<option value="${s}" ${l.source===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label class="form-label">Date Added</label><input class="form-input" id="l-date" type="date" value="${l.createdAt}"></div>
+      <div class="form-group form-grid-1"><label class="form-label">Notes</label><textarea class="form-input" id="l-notes" rows="3" placeholder="Background, interest, goals...">${esc(l.notes)}</textarea></div>
+    </div>
+  `;
+  const convertBtn = isEdit && !['Won','Lost'].includes(l.stage) ? `<button class="btn btn-secondary" onclick="convertLeadToClient('${l.id}')" style="margin-right:auto;">✓ Convert to Client</button>` : '';
+  document.getElementById('modal-footer').innerHTML = `${convertBtn}<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveLead('${l.id}', ${isEdit})">${isEdit ? 'Save' : 'Add Lead'}</button>`;
+  openModal();
+}
+
+function saveLead(id, isEdit) {
+  const name = document.getElementById('l-name').value.trim();
+  if (!name) { alert('Name is required.'); return; }
+  const data = { id, name, email: document.getElementById('l-email').value.trim(), phone: document.getElementById('l-phone').value.trim(), business: document.getElementById('l-business').value, stage: document.getElementById('l-stage').value, source: document.getElementById('l-source').value, notes: document.getElementById('l-notes').value.trim(), createdAt: document.getElementById('l-date').value };
+  if (isEdit) { const i = leads.findIndex(l => l.id === id); if (i > -1) leads[i] = data; }
+  else leads.unshift(data);
+  save(KEYS.leads, leads);
+  closeModal();
+  renderLeads();
+}
+
+function deleteLead(id) {
+  const l = leads.find(l => l.id === id);
+  if (!l || !confirm(`Delete ${l.name}?`)) return;
+  leads = leads.filter(l => l.id !== id);
+  save(KEYS.leads, leads);
+  renderLeads();
+}
+
+function convertLeadToClient(id) {
+  const lead = leads.find(l => l.id === id);
+  if (!lead) return;
+  const i = leads.findIndex(l => l.id === id);
+  leads[i].stage = 'Won';
+  save(KEYS.leads, leads);
+  // Pre-fill client modal
+  const c = { id: uid(), name: lead.name, pronouns: '', email: lead.email, phone: lead.phone||'', googleFolder: '', business: lead.business, engagementType: 'Hourly', package: (PACKAGES[lead.business] || PACKAGES['College Minds'])[0], status: 'Active', startDate: new Date().toISOString().split('T')[0], lastContact: new Date().toISOString().split('T')[0], followUpStatus: 'Up-to-Date', collegeName: '', gpa: '', major: '', gradYear: '', greVerbal: '', greQuant: '', greWriting: '', otherTest: '', degreeType: '', program: '', targetSchools: '', appDeadline: '', notes: lead.notes||'' };
+  document.getElementById('modal-title').textContent = 'Convert to Client';
+  document.getElementById('modal-body').innerHTML = `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;color:#15803d;">✓ Lead marked as Won. Complete the profile to create the client record.</div>
+    ${clientFormHTML(c)}
+  `;
+  document.getElementById('modal-footer').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveClient('${c.id}', false)">Create Client</button>`;
+  openModal();
+}
+
+// ============================================================
+// SESSION NOTES
+// ============================================================
+function renderNotes() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openNoteModal()">+ Log Session</button>`;
+  if (!selectedNoteClient && clients.length > 0) selectedNoteClient = clients[0].id;
+  const selClient = clients.find(c => c.id === selectedNoteClient);
+  const clientNotes = selectedNoteClient ? notes.filter(n => n.clientId === selectedNoteClient).sort((a,b) => new Date(b.date)-new Date(a.date)) : [];
+
+  const clientList = clients.map(c => {
+    const count = notes.filter(n => n.clientId === c.id).length;
+    return `<div class="notes-client-item ${c.id===selectedNoteClient?'active':''}" onclick="selectedNoteClient='${c.id}'; renderNotes();">
+      <div class="notes-client-name">${c.name}</div>
+      <div class="notes-client-count">${count} note${count!==1?'s':''} · <span style="color:${c.business==='WISE'?'#0d9488':c.business==='Leland'?'#c2410c':c.business==='ACA'?'#7e22ce':'#2563eb'}">${c.business}</span></div>
+    </div>`;
+  }).join('');
+
+  const notesHtml = clientNotes.length ? clientNotes.map(n => `
+    <div class="note-card">
+      <div class="note-meta">
+        <span class="note-date">${formatDate(n.date)}</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${n.sessionNumber ? `<span class="note-session">Session ${n.sessionNumber}</span>` : ''}
+          <button class="btn-icon" onclick="deleteNote('${n.id}')"><svg width="11" height="11" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
+        </div>
+      </div>
+      <div class="note-text">${esc(n.content)}</div>
+      ${n.followUp ? `<div class="note-followup">📌 ${esc(n.followUp)}</div>` : ''}
+    </div>
+  `).join('') : `<div class="empty-state" style="padding:40px;"><svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><h3>No notes yet</h3><p>Log your first session for ${selClient?.name || 'this client'}.</p></div>`;
+
+  document.getElementById('content').innerHTML = `
+    <div style="display:grid;grid-template-columns:250px 1fr;gap:20px;height:calc(100vh - 140px);">
+      <div class="card" style="padding:12px;overflow-y:auto;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.7px;text-transform:uppercase;color:#94a3b8;padding:4px 4px 12px;">Clients</div>
+        ${clients.length ? clientList : '<div style="color:#94a3b8;font-size:13px;padding:8px;">No clients yet</div>'}
+      </div>
+      <div style="overflow-y:auto;">
+        ${selClient ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div>
+              <div style="font-size:17px;font-weight:700;">${selClient.name}${selClient.pronouns?' <span style="font-size:13px;font-weight:400;color:#64748b;">('+esc(selClient.pronouns)+')</span>':''}</div>
+              <div style="font-size:13px;color:#64748b;">${selClient.package} · ${clientNotes.length} session${clientNotes.length!==1?'s':''} logged</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openNoteModal('${selClient.id}')">+ Log Session</button>
+          </div>
+          ${notesHtml}
+        ` : `<div class="empty-state"><h3>Select a client</h3></div>`}
+      </div>
+    </div>
+  `;
+}
+
+function openNoteModal(clientId) {
+  const pre = clientId || selectedNoteClient || '';
+  const usedCount = pre ? notes.filter(n => n.clientId === pre).length : 0;
+  document.getElementById('modal-title').textContent = 'Log Session';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grid">
+      <div class="form-group form-grid-1"><label class="form-label">Client *</label>
+        <select class="form-input" id="n-client" onchange="updateSessionCount(this.value)">
+          ${clients.map(c => `<option value="${c.id}" ${c.id===pre?'selected':''}>${c.name} (${c.business})</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Session Date</label><input class="form-input" id="n-date" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="form-group"><label class="form-label">Session #</label><input class="form-input" id="n-session-num" type="number" min="1" value="${usedCount+1}"></div>
+      <div class="form-group form-grid-1"><label class="form-label">Session Notes *</label><textarea class="form-input" id="n-content" rows="5" placeholder="Topics covered, key moments, observations..."></textarea></div>
+      <div class="form-group form-grid-1"><label class="form-label">Follow-up / Action Items</label><input class="form-input" id="n-followup" placeholder="e.g. Send resources, check in next week..."></div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveNote()">Save Session</button>`;
+  openModal();
+}
+
+function updateSessionCount(clientId) {
+  const count = notes.filter(n => n.clientId === clientId).length;
+  const el = document.getElementById('n-session-num');
+  if (el) el.value = count + 1;
+}
+
+function saveNote() {
+  const content = document.getElementById('n-content').value.trim();
+  if (!content) { alert('Notes are required.'); return; }
+  const clientId = document.getElementById('n-client').value;
+  const noteDate = document.getElementById('n-date').value;
+  const note = { id: uid(), clientId, date: noteDate, sessionNumber: parseInt(document.getElementById('n-session-num').value) || null, content, followUp: document.getElementById('n-followup').value.trim() };
+  notes.unshift(note);
+  save(KEYS.notes, notes);
+  // Auto-update last contact date if this session is more recent
+  const ci = clients.findIndex(c => c.id === clientId);
+  if (ci > -1 && noteDate > (clients[ci].lastContact || '')) {
+    clients[ci].lastContact = noteDate;
+    save(KEYS.clients, clients);
+  }
+  selectedNoteClient = clientId;
+  closeModal();
+  renderNotes();
+}
+
+function deleteNote(id) {
+  if (!confirm('Delete this session note?')) return;
+  notes = notes.filter(n => n.id !== id);
+  save(KEYS.notes, notes);
+  renderNotes();
+}
+
+// ============================================================
+// REVENUE
+// ============================================================
+let revenueFilter = { business: 'All', status: 'All' };
+
+function renderRevenue() {
+  document.getElementById('topbar-actions').innerHTML = `<button class="btn btn-primary" onclick="openRevenueModal()">+ Add Payment</button>`;
+  const filtered = revenue.filter(r => (revenueFilter.business==='All'||r.business===revenueFilter.business) && (revenueFilter.status==='All'||(revenueFilter.status==='Paid'?r.paid:!r.paid)));
+  const totalPaid = revenue.reduce((s,r)=>s+(r.paid?r.amount:0),0);
+  const totalPending = revenue.reduce((s,r)=>s+(!r.paid?r.amount:0),0);
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const monthRevenue = revenue.filter(r=>r.paid&&r.date?.startsWith(thisMonth)).reduce((s,r)=>s+r.amount,0);
+  const goalPct = Math.min(Math.round((monthRevenue/500)*100),100);
+
+  document.getElementById('content').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card stat-accent-green"><div class="stat-label">Total Collected</div><div class="stat-value">$${totalPaid.toLocaleString()}</div><div class="stat-sub">All time</div></div>
+      <div class="stat-card stat-accent-orange"><div class="stat-label">Pending</div><div class="stat-value">$${totalPending.toLocaleString()}</div><div class="stat-sub">Awaiting payment</div></div>
+      <div class="stat-card stat-accent-blue"><div class="stat-label">This Month</div><div class="stat-value">$${monthRevenue.toLocaleString()}</div><div class="stat-sub">${goalPct}% of $500 goal</div></div>
+      <div class="stat-card stat-accent-teal"><div class="stat-label">Transactions</div><div class="stat-value">${revenue.length}</div><div class="stat-sub">${revenue.filter(r=>r.paid).length} paid</div></div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;"><span style="font-weight:600;">Monthly College Minds Goal ($500)</span><span style="color:var(--text-muted);">$${monthRevenue} / $500</span></div>
+      <div style="height:10px;background:#e2e8f0;border-radius:10px;overflow:hidden;"><div style="height:100%;width:${goalPct}%;background:${goalPct>=100?'#16a34a':'#2563eb'};border-radius:10px;"></div></div>
+    </div>
+    <div class="toolbar">
+      <select class="filter-select" onchange="revenueFilter.business=this.value; renderRevenue()">
+        <option value="All">All Businesses</option>
+        ${BUSINESSES.map(b=>`<option value="${b}" ${revenueFilter.business===b?'selected':''}>${b}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="revenueFilter.status=this.value; renderRevenue()">
+        <option value="All">All</option>
+        <option value="Paid" ${revenueFilter.status==='Paid'?'selected':''}>Paid</option>
+        <option value="Pending" ${revenueFilter.status==='Pending'?'selected':''}>Pending</option>
+      </select>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="table-wrap">
+        ${filtered.length ? `
+        <table>
+          <thead><tr><th>Client</th><th>Business</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${filtered.map(r=>`
+              <tr>
+                <td class="td-name">${r.clientName}</td>
+                <td>${bizBadge(r.business)}</td>
+                <td class="td-muted">${r.description}</td>
+                <td style="font-weight:700;">$${r.amount.toLocaleString()}</td>
+                <td class="td-muted">${formatDate(r.date)}</td>
+                <td><span class="payment-badge ${r.paid?'payment-paid':'payment-pending'}">${r.paid?'Paid':'Pending'}</span></td>
+                <td><div style="display:flex;gap:6px;">
+                  ${!r.paid?`<button class="btn-icon" title="Mark paid" onclick="markPaid('${r.id}')" style="color:#16a34a;border-color:#bbf7d0;"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`:''}
+                  <button class="btn-icon" title="Delete" onclick="deleteRevenue('${r.id}')"><svg width="13" height="13" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
+                </div></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        ` : `<div class="empty-state"><h3>No payments yet</h3><p>Add your first payment record.</p></div>`}
+      </div>
+    </div>
+  `;
+}
+
+function openRevenueModal() {
+  const clientOptions = clients.map(c => `<option value="${c.id}" data-business="${c.business}" data-name="${c.name}">${c.name} (${c.business})</option>`).join('');
+  const firstBiz = clients[0]?.business || 'College Minds';
+  const pkgs = PACKAGES[firstBiz] || [];
+  document.getElementById('modal-title').textContent = 'Add Payment';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grid">
+      <div class="form-group form-grid-1"><label class="form-label">Client *</label><select class="form-input" id="r-client" onchange="updateRevPkgs(this)">${clientOptions}</select></div>
+      <div class="form-group form-grid-1"><label class="form-label">Package / Description</label>
+        <select class="form-input" id="r-package" onchange="autoFillAmt(this)">
+          ${pkgs.map(p=>`<option value="${p}" data-price="${PACKAGE_PRICES[p]||0}">${p}</option>`).join('')}<option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Amount ($) *</label><input class="form-input" id="r-amount" type="number" min="0" step="0.01" value="${pkgs[0]?PACKAGE_PRICES[pkgs[0]]||0:0}"></div>
+      <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="r-date" type="date" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="form-group form-grid-1"><label class="form-label">Status</label><select class="form-input" id="r-paid"><option value="true">Paid</option><option value="false">Pending</option></select></div>
+    </div>
+  `;
+  document.getElementById('modal-footer').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRevenue()">Add Payment</button>`;
+  openModal();
+}
+
+function updateRevPkgs(select) {
+  const opt = select.options[select.selectedIndex];
+  const biz = opt.dataset.business;
+  const pkgs = PACKAGES[biz] || [];
+  const ps = document.getElementById('r-package');
+  ps.innerHTML = pkgs.map(p=>`<option value="${p}" data-price="${PACKAGE_PRICES[p]||0}">${p}</option>`).join('') + '<option value="Custom">Custom</option>';
+  autoFillAmt(ps);
+}
+function autoFillAmt(select) {
+  const price = parseInt(select.options[select.selectedIndex]?.dataset.price) || 0;
+  const el = document.getElementById('r-amount');
+  if (el && price > 0) el.value = price;
+}
+function saveRevenue() {
+  const clientSel = document.getElementById('r-client');
+  const amount = parseFloat(document.getElementById('r-amount').value);
+  if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
+  const clientId = clientSel.value;
+  const client = clients.find(c => c.id === clientId);
+  revenue.unshift({ id: uid(), clientId, clientName: client?.name || 'Unknown', business: client?.business || 'College Minds', description: document.getElementById('r-package').value, amount, date: document.getElementById('r-date').value, paid: document.getElementById('r-paid').value === 'true' });
+  save(KEYS.revenue, revenue);
+  closeModal();
+  renderRevenue();
+}
+function markPaid(id) { const i = revenue.findIndex(r=>r.id===id); if (i>-1){revenue[i].paid=true;save(KEYS.revenue,revenue);renderRevenue();} }
+function deleteRevenue(id) { if (!confirm('Delete this record?')) return; revenue=revenue.filter(r=>r.id!==id); save(KEYS.revenue,revenue); renderRevenue(); }
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal() { document.getElementById('modal-overlay').classList.remove('hidden'); }
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+function handleOverlayClick(e) { if (e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+// ============================================================
+// BACKUP & RESTORE
+// ============================================================
+function exportData() {
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    version: 2,
+    clients,
+    leads,
+    notes,
+    revenue,
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().split('T')[0];
+  a.href = url;
+  a.download = `coaching-crm-backup-${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  // Record backup time
+  const ts = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  localStorage.setItem('crm_last_backup', ts);
+  updateBackupLabel();
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const backup = JSON.parse(e.target.result);
+      if (!backup.clients || !backup.leads) {
+        alert('This file doesn\'t look like a valid CRM backup. Please choose a file exported from this CRM.');
+        return;
+      }
+      const count = (backup.clients?.length || 0) + (backup.leads?.length || 0) + (backup.notes?.length || 0) + (backup.revenue?.length || 0);
+      const confirm1 = confirm(`Found a backup from ${backup.exportedAt ? new Date(backup.exportedAt).toLocaleDateString('en-US', {month:'long',day:'numeric',year:'numeric'}) : 'unknown date'}.\n\n${backup.clients?.length || 0} clients · ${backup.leads?.length || 0} leads · ${backup.notes?.length || 0} session notes · ${backup.revenue?.length || 0} payments\n\nThis will REPLACE your current data. Continue?`);
+      if (!confirm1) return;
+      clients = backup.clients || [];
+      leads = backup.leads || [];
+      notes = backup.notes || [];
+      revenue = backup.revenue || [];
+      save(KEYS.clients, clients);
+      save(KEYS.leads, leads);
+      save(KEYS.notes, notes);
+      save(KEYS.revenue, revenue);
+      alert(`✓ Restore complete! ${count} records loaded.`);
+      showView('dashboard');
+    } catch(err) {
+      alert('Could not read that file. Make sure you\'re selecting a .json backup file exported from this CRM.');
+    }
+  };
+  reader.readAsText(file);
+  // Reset file input so the same file can be re-selected
+  event.target.value = '';
+}
+
+function updateBackupLabel() {
+  const ts = localStorage.getItem('crm_last_backup');
+  const el = document.getElementById('last-backup-label');
+  if (el) el.textContent = ts ? `Last backup: ${ts}` : 'Not yet backed up';
+}
+
+// INIT
+showView('dashboard');
+updateBackupLabel();
+</script>
+</body>
+</html>
